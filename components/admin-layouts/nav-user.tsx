@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -35,6 +34,8 @@ import {
 } from "lucide-react"
 
 import { ThemeToggle } from "@/components/ui/theme-toggle"
+import { authClient } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
 
 export function NavUser({
   user,
@@ -46,10 +47,12 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const router = useRouter()
 
-  const handleLogout = () => {
-    // TODO: wire to your auth sign-out
-    // router.push("/login")
+  const handleLogout = async () => {
+    await authClient.signOut()
+    router.push("/auth/login")
+    router.refresh()
   }
 
   return (

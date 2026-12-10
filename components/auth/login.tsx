@@ -9,6 +9,7 @@ import { Eye, EyeOff, GalleryVerticalEnd } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { authClient } from "@/lib/auth-client"
 
 const FOOTER_LINKS = ["Documentation", "Support", "Privacy"]
 
@@ -20,14 +21,19 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState("")
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // TODO(auth): replace this dev-only shortcut with real authentication.
-    if (process.env.NODE_ENV !== "production") {
-      router.push("/dashboard/")
+    const form = new FormData(e.currentTarget)
+    const { error } = await authClient.signIn.email({
+      email: String(form.get("email")),
+      password: String(form.get("password")),
+    })
+    if (error) {
+      setMessage(error.message ?? "Invalid email or password.")
       return
     }
-    setMessage("Authentication is not connected yet.")
+    router.push("/dashboard")
+    router.refresh()
   }
 
   return (
@@ -94,6 +100,7 @@ export function Login() {
 
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   placeholder="you@company.com"
                   autoComplete="email"
@@ -117,6 +124,7 @@ export function Login() {
                 <div className="relative">
                   <Input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     autoComplete="current-password"

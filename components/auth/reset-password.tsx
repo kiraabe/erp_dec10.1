@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, type FormEvent } from "react"
@@ -15,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { authClient } from "@/lib/auth-client"
 
 const FOOTER_LINKS = ["Documentation", "Support", "Privacy"]
 
@@ -34,7 +34,7 @@ const getScore = (password: string) =>
     /[^A-Za-z0-9]/.test(password),
   ].filter(Boolean).length
 
-export function ResetPassword() {
+export function ResetPassword({ token }: { token?: string }) {
   const router = useRouter()
 
   const [showPassword, setShowPassword] = useState(false)
@@ -45,8 +45,13 @@ export function ResetPassword() {
   const score = getScore(password)
   const strength = STRENGTH[score]
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
+    if (!token) {
+      setError("This reset link is invalid or has expired. Request a new one.")
+      return
+    }
 
     if (score < 3) {
       setError(
@@ -60,7 +65,16 @@ export function ResetPassword() {
       return
     }
 
-    router.push("/password-success")
+    const { error } = await authClient.resetPassword({
+      newPassword: password,
+      token,
+    })
+    if (error) {
+      setError(error.message ?? "This reset link is invalid or has expired. Request a new one.")
+      return
+    }
+
+    router.push("/auth/password-success")
   }
 
   // One toggle controls both password fields

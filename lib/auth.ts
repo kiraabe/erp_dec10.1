@@ -1,0 +1,34 @@
+import "server-only"
+import { betterAuth } from "better-auth"
+
+import { pool } from "@/lib/db"
+import { env } from "@/lib/env"
+
+export const auth = betterAuth({
+  database: pool,
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  emailAndPassword: {
+    enabled: true,
+    disableSignUp: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    sendResetPassword: async ({ user }) => {
+      // TODO: send the reset link by email once a provider is chosen. Needed variables will be
+      // provider-specific (for example an API key and a from-address such as EMAIL_API_KEY and EMAIL_FROM).
+      if (process.env.NODE_ENV === "development") {
+        console.info(`[dev] Reset email for ${user.email} not sent: no email provider configured.`)
+        return
+      }
+      throw new Error("Password reset email provider is not configured.")
+    },
+  },
+  user: {
+    additionalFields: {
+      company_id: {
+        type: "string",
+        required: true,
+        input: false,
+      },
+    },
+  },
+})

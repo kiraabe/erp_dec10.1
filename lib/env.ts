@@ -15,3 +15,12 @@ export const env = {
   BETTER_AUTH_SECRET: requireEnv("BETTER_AUTH_SECRET"),
   BETTER_AUTH_URL: requireEnv("BETTER_AUTH_URL"),
 }
+
+export function getAdminSeedEnv() {
+  return {
+    ADMIN_EMAIL: requireEnv("ADMIN_EMAIL"),
+    ADMIN_PASSWORD: requireEnv("ADMIN_PASSWORD"),
+    ADMIN_NAME: requireEnv("ADMIN_NAME"),
+    COMPANY_NAME: requireEnv("COMPANY_NAME"),
+  }
+}

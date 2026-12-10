@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -22,12 +21,6 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { BoxesIcon } from "lucide-react"
 
 const data = {
-  user: {
-    name: "Admin User",
-    email: "admin@example.com",
-    avatar: "",
-  },
-
   teams: [
     {
       name: "EKD ERP",
@@ -38,8 +31,11 @@ const data = {
 }
 
 export function AppSidebar({
+  user,
   ...props
-}: React.ComponentProps<typeof Sidebar>) {
+}: React.ComponentProps<typeof Sidebar> & {
+  user: { name: string; email: string; avatar: string }
+}) {
   return (
     <Sidebar variant="inset" {...props} collapsible="icon">
       <SidebarHeader>
@@ -53,7 +49,7 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
 
       <SidebarRail className="hover:bg-transparent hover:after:bg-transparent" />
