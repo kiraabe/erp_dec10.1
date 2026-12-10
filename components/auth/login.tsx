@@ -1,0 +1,225 @@
+"use client"
+
+import { useState, type FormEvent } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { AnimatePresence, motion } from "motion/react"
+import { Eye, EyeOff, GalleryVerticalEnd } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+
+const FOOTER_LINKS = ["Documentation", "Support", "Privacy"]
+
+const legalLink =
+  "underline underline-offset-2 hover:text-foreground"
+
+export function Login() {
+  const router = useRouter()
+  const [showPassword, setShowPassword] = useState(false)
+  const [message, setMessage] = useState("")
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    // TODO(auth): replace this dev-only shortcut with real authentication.
+    if (process.env.NODE_ENV !== "production") {
+      router.push("/dashboard/")
+      return
+    }
+    setMessage("Authentication is not connected yet.")
+  }
+
+  return (
+    <div className="relative flex min-h-svh flex-col overflow-hidden bg-background">
+      {/* Dot pattern */}
+      <div className="pointer-events-none absolute inset-0 text-neutral-400/70 [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(700px_circle_at_center,white,transparent)]" />
+
+      {/* Header */}
+      <header className="relative z-20 flex h-20 items-center justify-between px-6 lg:px-12">
+        <Link
+          href="/"
+          className="hero-in flex items-center gap-2 text-sm font-semibold"
+        >
+          <div className="flex size-8 items-center justify-center rounded-lg bg-foreground text-background">
+            <GalleryVerticalEnd className="size-4" />
+          </div>
+          EKD ERP
+        </Link>
+      </header>
+
+      {/* Main */}
+      <main className="relative z-10 flex flex-1 items-center justify-center px-6 py-8">
+        <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-[1fr_380px] lg:gap-16">
+
+          {/* Left content */}
+          <section className="hidden lg:block">
+            <div className="hero-in mb-5 inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur-sm">
+              <span className="size-1.5 rounded-full bg-primary" />
+              Business management platform
+            </div>
+
+            <h1 className="hero-in max-w-xl text-4xl font-semibold tracking-tight xl:text-5xl">
+              Manage your business{" "}
+              <span className="text-primary">smarter.</span>
+            </h1>
+
+            <p className="hero-in mt-6 max-w-lg text-base leading-7 text-muted-foreground">
+              Welcome to EKD ERP. Manage inventory, sales, purchasing and
+              your team in one place.
+            </p>
+
+            
+          </section>
+
+          {/* Login card */}
+          <div className="hero-in w-full rounded-2xl border bg-background/90 p-7 shadow-xl backdrop-blur-md sm:p-8">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Welcome back
+            </h2>
+
+            <p className="mb-7 mt-1.5 text-sm text-muted-foreground">
+              Sign in to your EKD ERP account.
+            </p>
+
+            {/* Login form */}
+            <form
+              className="grid gap-5"
+              onSubmit={handleSubmit}
+              onChange={() => setMessage("")}
+            >
+              {/* Email */}
+              <div className="grid gap-2">
+                <Label htmlFor="email">Work email</Label>
+
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  required
+                />
+              </div>
+
+              {/* Password */}
+              <div className="grid gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="password">Password</Label>
+
+                  <Link
+                    href="/auth/forgot-password"
+                    className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    className="pr-10"
+                    minLength={8}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    aria-pressed={showPassword}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={showPassword ? "hide" : "show"}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.12 }}
+                        className="flex"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="size-4" />
+                        ) : (
+                          <Eye className="size-4" />
+                        )}
+                      </motion.span>
+                    </AnimatePresence>
+                  </button>
+                </div>
+
+                <p className="text-xs text-muted-foreground">
+                  Password must be at least 8 characters.
+                </p>
+              </div>
+
+              {/* Submit */}
+              <motion.div
+                whileTap={{ scale: 0.98 }}
+                whileHover={{ scale: 1.01 }}
+                transition={{ duration: 0.15 }}
+              >
+                <Button type="submit" className="w-full">
+                  Sign in
+                </Button>
+              </motion.div>
+
+              {/* Message */}
+              <AnimatePresence>
+                {message && (
+                  <motion.p
+                    key={message}
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    className="text-center text-sm text-muted-foreground"
+                  >
+                    {message}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </form>
+
+            {/* Terms */}
+            <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+              By signing in, you agree to our{" "}
+              <Link href="/terms" className={legalLink}>
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className={legalLink}>
+                Privacy Policy
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="hero-in relative z-20 flex flex-col items-center justify-between gap-4 px-6 pb-6 pt-4 text-xs text-muted-foreground sm:flex-row sm:px-10 lg:px-12">
+        <p>&copy; {new Date().getFullYear()} EKD ERP</p>
+
+        <nav className="flex items-center gap-5">
+          {FOOTER_LINKS.map((item) => (
+            <a
+              key={item}
+              href="#"
+              className="transition-colors hover:text-foreground"
+            >
+              {item}
+            </a>
+          ))}
+        </nav>
+      </footer>
+    </div>
+  )
+}
