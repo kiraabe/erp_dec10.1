@@ -63,6 +63,7 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    skipTrailingSlashes: true,
     database: {
       generateId: "serial",
     },
