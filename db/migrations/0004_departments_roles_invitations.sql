@@ -58,4 +58,10 @@ FROM roles r
 WHERE r.company_id = u.company_id
   AND r.name = CASE WHEN u.role = 'admin' THEN 'Owner' ELSE 'Viewer' END;
 
+ALTER TABLE departments enable row level security;
+ALTER TABLE roles enable row level security;
+ALTER TABLE invitations enable row level security;
+
+REVOKE ALL ON departments, roles, invitations FROM anon, authenticated;
+
 COMMIT;
