@@ -24,6 +24,17 @@ export function SetupOwner() {
 
       <form action={action} className="grid gap-5">
         <div className="grid gap-2">
+          <Label htmlFor="setupKey">Setup key</Label>
+          <Input
+            id="setupKey"
+            name="setupKey"
+            type="password"
+            autoComplete="off"
+            required
+            disabled={isPending}
+          />
+        </div>
+        <div className="grid gap-2">
           <Label htmlFor="companyName">Company name</Label>
           <Input id="companyName" name="companyName" required disabled={isPending} />
         </div>

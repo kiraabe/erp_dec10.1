@@ -14,4 +14,5 @@ export const env = {
   DATABASE_URL: requireEnv("DATABASE_URL"),
   BETTER_AUTH_SECRET: requireEnv("BETTER_AUTH_SECRET"),
   BETTER_AUTH_URL: requireEnv("BETTER_AUTH_URL"),
+  SETUP_KEY: process.env.SETUP_KEY,
 }

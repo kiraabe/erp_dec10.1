@@ -1,12 +1,15 @@
 "use server"
 
+import { createHash, timingSafeEqual } from "node:crypto"
 import { redirect } from "next/navigation"
 import { hashPassword } from "better-auth/crypto"
 import { z } from "zod"
 
 import { pool } from "@/lib/db"
+import { env } from "@/lib/env"
 
 const setupSchema = z.object({
+  setupKey: z.string().min(1, "Enter the setup key."),
   companyName: z.string().trim().min(1, "Enter your company name.").max(120),
   name: z.string().trim().min(1, "Enter your name.").max(120),
   email: z.email("Enter a valid email address.").trim().toLowerCase(),
@@ -15,11 +18,18 @@ const setupSchema = z.object({
 
 export type SetupState = { error?: string }
 
+function setupKeyMatches(submitted: string, expected: string) {
+  const submittedDigest = createHash("sha256").update(submitted).digest()
+  const expectedDigest = createHash("sha256").update(expected).digest()
+  return timingSafeEqual(submittedDigest, expectedDigest)
+}
+
 export async function createOwner(
   _previous: SetupState,
   formData: FormData
 ): Promise<SetupState> {
   const parsed = setupSchema.safeParse({
+    setupKey: formData.get("setupKey"),
     companyName: formData.get("companyName"),
     name: formData.get("name"),
     email: formData.get("email"),
@@ -27,6 +37,14 @@ export async function createOwner(
   })
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }
+  }
+
+  const expectedSetupKey = env.SETUP_KEY
+  if (!expectedSetupKey) {
+    return { error: "Setup is not available. Ask your administrator to configure it." }
+  }
+  if (!setupKeyMatches(parsed.data.setupKey, expectedSetupKey)) {
+    return { error: "Invalid setup key." }
   }
 
   const { companyName, name, email, password } = parsed.data
