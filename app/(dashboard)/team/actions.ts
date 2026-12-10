@@ -116,8 +116,8 @@ export async function updateMember(input: unknown) {
       }
     }
     await client.query(
-      'UPDATE "user" SET role_id = $1, department_id = $2, role = CASE WHEN role_id <> $1 THEN CASE WHEN $3 = \'Owner\' THEN \'admin\' ELSE \'staff\' END ELSE role END WHERE id = $4 AND company_id = $5',
-      [roleId, departmentId, role.name, id, actor.companyId]
+      'UPDATE "user" SET role_id = $1, department_id = $2 WHERE id = $3 AND company_id = $4',
+      [roleId, departmentId, id, actor.companyId]
     )
     await client.query("COMMIT")
   } catch (error) {

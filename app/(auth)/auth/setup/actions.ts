@@ -57,9 +57,12 @@ export async function createOwner(
     await client.query("BEGIN")
     await client.query("SELECT pg_advisory_xact_lock(hashtext('owner-setup'))")
 
-    const existing = await client.query('SELECT 1 FROM "user" WHERE role = $1 LIMIT 1', [
-      "admin",
-    ])
+    const existing = await client.query(
+      `SELECT 1 FROM "user" u
+       JOIN roles r ON r.id = u.role_id AND r.company_id = u.company_id
+       WHERE r.name = 'Owner'
+       LIMIT 1`
+    )
     if (existing.rowCount) {
       await client.query("ROLLBACK")
       return { error: "Setup is already complete. Please sign in." }
@@ -90,8 +93,8 @@ export async function createOwner(
     }
 
     const user = await client.query<{ id: number }>(
-      `INSERT INTO "user" (name, email, "emailVerified", company_id, role, role_id, is_active)
-       VALUES ($1, $2, true, $3, 'admin',
+      `INSERT INTO "user" (name, email, "emailVerified", company_id, role_id, is_active)
+       VALUES ($1, $2, true, $3,
          (SELECT id FROM roles WHERE company_id = $3 AND name = 'Owner'), true)
        RETURNING id`,
       [name, email, companyId]

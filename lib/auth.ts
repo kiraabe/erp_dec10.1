@@ -48,12 +48,6 @@ export const auth = betterAuth({
         required: true,
         input: false,
       },
-      role: {
-        type: "string",
-        required: true,
-        defaultValue: "staff",
-        input: false,
-      },
       is_active: {
         type: "boolean",
         required: true,

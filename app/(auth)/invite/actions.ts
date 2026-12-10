@@ -43,10 +43,10 @@ export async function acceptInvitation(input: unknown) {
     }
 
     const user = await client.query<{ id: number }>(
-      `INSERT INTO "user" (name, email, "emailVerified", company_id, role, role_id, department_id, is_active)
-       VALUES ($1, $2, true, $3, $4, $5, $6, true)
+      `INSERT INTO "user" (name, email, "emailVerified", company_id, role_id, department_id, is_active)
+       VALUES ($1, $2, true, $3, $4, $5, true)
        RETURNING id`,
-      [parsed.data.name, invite.email, invite.company_id, invite.role_name === "Owner" ? "admin" : "staff", invite.role_id, invite.department_id]
+      [parsed.data.name, invite.email, invite.company_id, invite.role_id, invite.department_id]
     )
     await client.query(
       `INSERT INTO account ("accountId", "providerId", "userId", password)
