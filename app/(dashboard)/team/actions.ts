@@ -56,11 +56,18 @@ export async function createInvitation(input: unknown) {
   const token = randomBytes(32).toString("hex")
   const link = new URL(`/invite/${token}`, origin).toString()
   const tokenHash = createHash("sha256").update(token).digest("hex")
-  await pool.query(
-    `INSERT INTO invitations (company_id, email, role_id, department_id, token_hash, expires_at)
-     VALUES ($1, $2, $3, $4, $5, now() + interval '7 days')`,
-    [actor.companyId, email, roleId, departmentId, tokenHash]
-  )
+  try {
+    await pool.query(
+      `INSERT INTO invitations (company_id, email, role_id, department_id, token_hash, expires_at)
+       VALUES ($1, $2, $3, $4, $5, now() + interval '7 days')`,
+      [actor.companyId, email, roleId, departmentId, tokenHash]
+    )
+  } catch (error) {
+    if (["42P01", "42703"].includes((error as { code?: string }).code ?? "")) {
+      return { error: "Migration 0006 must be applied before creating invitations." }
+    }
+    throw error
+  }
   revalidatePath("/team")
   return { link }
 }
@@ -245,10 +252,18 @@ export async function setCompanyModule(moduleValue: unknown, enabledValue: unkno
   if (!enabled.success) return { error: "Choose a valid module status." }
   const selectedModule = companyModules.find((item) => item.key === moduleValue)
   if (!selectedModule) return { error: "Choose a valid module." }
-  await pool.query(
-    "UPDATE company_modules SET enabled = $1 WHERE company_id = $2 AND module_key = $3",
-    [enabled.data, actor.companyId, selectedModule.key]
-  )
+  try {
+    const result = await pool.query(
+      "UPDATE company_modules SET enabled = $1 WHERE company_id = $2 AND module_key = $3",
+      [enabled.data, actor.companyId, selectedModule.key]
+    )
+    if (!result.rowCount) return { error: "Migration 0006 must be applied before changing modules." }
+  } catch (error) {
+    if ((error as { code?: string }).code === "42P01") {
+      return { error: "Migration 0006 must be applied before changing modules." }
+    }
+    throw error
+  }
   revalidatePath("/team")
   revalidatePath("/dashboard")
   return { success: true }

@@ -4,6 +4,19 @@ import { pool } from "@/lib/db"
 import { requirePermission } from "@/lib/dal"
 import { companyModules } from "@/lib/modules"
 
+async function getCompanyModules(companyId: number) {
+  try {
+    const result = await pool.query<{ module_key: string; enabled: boolean }>(
+      "SELECT module_key, enabled FROM company_modules WHERE company_id = $1",
+      [companyId]
+    )
+    return { available: true, rows: result.rows }
+  } catch (error) {
+    if ((error as { code?: string }).code !== "42P01") throw error
+    return { available: false, rows: [] }
+  }
+}
+
 export async function getUsersRolesData() {
   const actor = await requirePermission("users.manage")
   const [members, roles, departments, invitations, modules] = await Promise.all([
@@ -31,12 +44,13 @@ export async function getUsersRolesData() {
       WHERE company_id = $1 AND expires_at > now()
       ORDER BY created_at DESC
     `, [actor.companyId]),
-    pool.query("SELECT module_key, enabled FROM company_modules WHERE company_id = $1", [actor.companyId]),
+    getCompanyModules(actor.companyId),
   ])
 
   return {
     currentUserId: actor.userId,
     isOwner: actor.roleName === "Owner",
+    moduleSettingsAvailable: modules.available,
     members: members.rows,
     roles: roles.rows,
     departments: departments.rows,

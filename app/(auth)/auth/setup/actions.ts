@@ -77,11 +77,16 @@ export async function createOwner(
         [companyId, role.name, role.permissions]
       )
     }
-    for (const companyModule of companyModules) {
-      await client.query(
-        "INSERT INTO company_modules (company_id, module_key) VALUES ($1, $2)",
-        [companyId, companyModule.key]
-      )
+    const moduleTable = await client.query<{ available: boolean }>(
+      "SELECT to_regclass('public.company_modules') IS NOT NULL AS available"
+    )
+    if (moduleTable.rows[0].available) {
+      for (const companyModule of companyModules) {
+        await client.query(
+          "INSERT INTO company_modules (company_id, module_key) VALUES ($1, $2)",
+          [companyId, companyModule.key]
+        )
+      }
     }
 
     const user = await client.query<{ id: number }>(

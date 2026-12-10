@@ -58,9 +58,9 @@ export async function acceptInvitation(input: unknown) {
     return { success: true }
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {})
-    if ((error as { code?: string }).code === "23505") {
-      return { error: "An account with this email already exists." }
-    }
+    const code = (error as { code?: string }).code
+    if (code === "23505") return { error: "An account with this email already exists." }
+    if (code === "42703" || code === "42P01") return { error: "Migration 0006 must be applied before accepting invitations." }
     throw error
   } finally {
     client.release()

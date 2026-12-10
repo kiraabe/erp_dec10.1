@@ -29,6 +29,7 @@ type Module = { key: string; name: string; enabled: boolean }
 export type UsersRolesData = {
   currentUserId: string
   isOwner: boolean
+  moduleSettingsAvailable: boolean
   members: Member[]
   roles: Role[]
   departments: Department[]
@@ -75,6 +76,7 @@ export function UsersRoles({ data }: { data: UsersRolesData }) {
       </div>
 
       {message && <p role="status" className="rounded-lg border bg-muted/40 px-3 py-2 text-sm">{message}</p>}
+      {!data.moduleSettingsAvailable && <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">Migration 0006 is pending. Invitation links and company module settings will be available after it is applied.</p>}
 
       <section className="rounded-xl border bg-card p-4 sm:p-5">
         <div className="mb-4 flex items-center gap-2">
@@ -104,7 +106,7 @@ export function UsersRoles({ data }: { data: UsersRolesData }) {
             </Select>
           </div>
           <div className="flex items-end">
-            <Button disabled={pending || !inviteEmail || !inviteRole} className="w-full gap-2" onClick={() => run(async () => {
+            <Button disabled={!data.moduleSettingsAvailable || pending || !inviteEmail || !inviteRole} className="w-full gap-2" onClick={() => run(async () => {
               const result = await createInvitation({ email: inviteEmail, roleId: inviteRole, departmentId: inviteDepartment })
               if (result.link) setInviteLink(result.link)
               return result
@@ -188,7 +190,7 @@ export function UsersRoles({ data }: { data: UsersRolesData }) {
           <div className="divide-y">
             {data.modules.map((module) => <div key={module.key} className="flex items-center justify-between gap-4 py-3">
               <Label htmlFor={`module-${module.key}`} className="font-medium">{module.name}</Label>
-              <Switch id={`module-${module.key}`} checked={module.enabled} disabled={pending} onCheckedChange={(checked) => run(() => setCompanyModule(module.key, checked))} />
+              <Switch id={`module-${module.key}`} checked={module.enabled} disabled={!data.moduleSettingsAvailable || pending} onCheckedChange={(checked) => run(() => setCompanyModule(module.key, checked))} />
             </div>)}
           </div>
         </section>}
