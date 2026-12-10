@@ -1,7 +1,8 @@
-
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import type { LucideIcon } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -9,7 +10,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
@@ -20,29 +20,27 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 
-import {
-  CheckIcon,
-  ChevronsUpDownIcon,
-  PlusIcon,
-  SettingsIcon,
-} from "lucide-react"
+import { BoxesIcon, CheckIcon, ChevronsUpDownIcon } from "lucide-react"
+
+export type DepartmentOption = {
+  name: string
+  icon: LucideIcon
+  href: string
+}
 
 export function TeamSwitcher({
-  teams,
+  departments,
+  activeName,
+  companyName,
 }: {
-  teams: {
-    name: string
-    logo: React.ReactNode
-    plan: string
-  }[]
+  departments: readonly DepartmentOption[]
+  activeName: string | undefined
+  companyName: string
 }) {
   const { isMobile } = useSidebar()
 
-  const [activeTeam, setActiveTeam] = React.useState(teams[0])
-
-  if (!activeTeam) {
-    return null
-  }
+  const active = departments.find((department) => department.name === activeName)
+  const ActiveIcon = active?.icon ?? BoxesIcon
 
   return (
     <SidebarMenu>
@@ -57,16 +55,14 @@ export function TeamSwitcher({
             }
           >
             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-              {activeTeam.logo}
+              <ActiveIcon className="size-4" />
             </div>
 
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">
-                {activeTeam.name}
+                {active?.name ?? "No departments"}
               </span>
-              <span className="truncate text-xs">
-                {activeTeam.plan}
-              </span>
+              <span className="truncate text-xs">{companyName}</span>
             </div>
 
             <ChevronsUpDownIcon className="ml-auto" />
@@ -80,46 +76,29 @@ export function TeamSwitcher({
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Applications
+                Departments
               </DropdownMenuLabel>
 
-              {teams.map((team) => {
-                const isActive = activeTeam.name === team.name
+              {departments.map((department) => {
+                const Icon = department.icon
+                const isActive = department.name === activeName
 
                 return (
                   <DropdownMenuItem
-                    key={team.name}
-                    onClick={() => setActiveTeam(team)}
+                    key={department.name}
+                    render={<Link href={department.href} />}
                     className="gap-2"
                   >
                     <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                      {team.logo}
+                      <Icon className="size-4" />
                     </span>
 
-                    <span className="flex-1 truncate">
-                      {team.name}
-                    </span>
+                    <span className="flex-1 truncate">{department.name}</span>
 
-                    {isActive && (
-                      <CheckIcon className="size-4 text-foreground" />
-                    )}
+                    {isActive && <CheckIcon className="size-4 text-foreground" />}
                   </DropdownMenuItem>
                 )
               })}
-            </DropdownMenuGroup>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuGroup>
-              <DropdownMenuItem className="gap-2">
-                <PlusIcon className="size-4" />
-                <span>Create Application</span>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem className="gap-2">
-                <SettingsIcon className="size-4" />
-                <span>Manage Applications</span>
-              </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -7,6 +7,7 @@ import { z } from "zod"
 
 import { pool } from "@/lib/db"
 import { env } from "@/lib/env"
+import { roleDefinitions } from "@/lib/roles"
 
 const setupSchema = z.object({
   setupKey: z.string().min(1, "Enter the setup key."),
@@ -69,17 +70,12 @@ export async function createOwner(
     )
     const companyId = company.rows[0].id
 
-    await client.query(
-      `INSERT INTO roles (company_id, name, permissions)
-       SELECT $1, r.name, r.permissions
-       FROM (VALUES
-         ('Owner',     ARRAY['*']::text[]),
-         ('Sales',     ARRAY['customers.view', 'customers.manage', 'invoices.view', 'invoices.manage', 'products.view']::text[]),
-         ('Inventory', ARRAY['products.view', 'products.manage', 'stock.view', 'stock.manage']::text[]),
-         ('Viewer',    ARRAY['products.view', 'stock.view', 'customers.view', 'invoices.view']::text[])
-       ) AS r(name, permissions)`,
-      [companyId]
-    )
+    for (const role of roleDefinitions) {
+      await client.query(
+        "INSERT INTO roles (company_id, name, permissions) VALUES ($1, $2, $3)",
+        [companyId, role.name, role.permissions]
+      )
+    }
 
     const user = await client.query<{ id: number }>(
       `INSERT INTO "user" (name, email, "emailVerified", company_id, role, role_id, is_active)

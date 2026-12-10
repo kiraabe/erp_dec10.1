@@ -23,7 +23,6 @@ export default async function DashboardLayout({
           avatar: user.image,
         }}
         companyName={user.companyName}
-        roleName={user.roleName}
         permissions={user.permissions}
       />
 
