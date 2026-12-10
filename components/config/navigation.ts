@@ -24,6 +24,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import type { CompanyModule } from "@/lib/modules"
+
 // Single source of truth for departments and their pages.
 // Add a department = add an entry to `departments` + create its page files under app/(dashboard)/.
 // A page's `permission` is the key checked on the server with requirePermission().
@@ -37,6 +39,7 @@ export type DepartmentPage = {
 
 export type Department = {
   name: string
+  moduleKey?: CompanyModule
   icon: LucideIcon
   pages: readonly DepartmentPage[]
 }
@@ -56,6 +59,7 @@ export const calendarPage = {
 export const departments: readonly Department[] = [
   {
     name: "Inventory",
+    moduleKey: "inventory",
     icon: Package,
     pages: [
       { title: "Products", url: "/inventory/products", icon: Package, permission: "products.view" },
@@ -64,6 +68,7 @@ export const departments: readonly Department[] = [
   },
   {
     name: "Sales",
+    moduleKey: "sales",
     icon: ShoppingCart,
     pages: [
       { title: "Customers", url: "/sales/customers", icon: UserRound, permission: "customers.view" },
@@ -72,6 +77,7 @@ export const departments: readonly Department[] = [
   },
   {
     name: "Purchasing",
+    moduleKey: "purchasing",
     icon: Store,
     pages: [
       { title: "Suppliers", url: "/purchasing/suppliers", icon: Store, permission: "suppliers.view" },
@@ -80,6 +86,7 @@ export const departments: readonly Department[] = [
   },
   {
     name: "Accounting",
+    moduleKey: "accounting",
     icon: Calculator,
     pages: [
       { title: "Payments", url: "/accounting/payments", icon: Wallet, permission: "payments.view" },
@@ -89,6 +96,7 @@ export const departments: readonly Department[] = [
   },
   {
     name: "HR",
+    moduleKey: "hr",
     icon: Briefcase,
     pages: [
       { title: "Employees", url: "/hr/employees", icon: Users, permission: "employees.view" },
@@ -98,6 +106,7 @@ export const departments: readonly Department[] = [
   },
   {
     name: "Logistics",
+    moduleKey: "logistics",
     icon: Truck,
     pages: [
       { title: "Deliveries", url: "/logistics/deliveries", icon: Truck, permission: "deliveries.view" },
@@ -106,6 +115,7 @@ export const departments: readonly Department[] = [
   },
   {
     name: "Production",
+    moduleKey: "production",
     icon: Factory,
     pages: [
       { title: "Work Orders", url: "/production/work-orders", icon: Factory, permission: "work_orders.view" },

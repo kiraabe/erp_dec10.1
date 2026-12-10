@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { pool } from "@/lib/db"
 import { hasPermission } from "@/lib/permissions"
+import { companyModules, moduleForPermission, type CompanyModule } from "@/lib/modules"
 
 export const verifySession = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -20,14 +21,29 @@ export const verifySession = cache(async () => {
 })
 
 type CurrentUserRow = {
+  company_id: number
   company_name: string
   permissions: string[]
+  role_name: string
+}
+
+async function getEnabledModules(companyId: number): Promise<CompanyModule[]> {
+  try {
+    const result = await pool.query<{ module_key: CompanyModule }>(
+      "SELECT module_key FROM company_modules WHERE company_id = $1 AND enabled",
+      [companyId]
+    )
+    return result.rows.map((row) => row.module_key)
+  } catch (error) {
+    if ((error as { code?: string }).code !== "42P01") throw error
+    return companyModules.map((module) => module.key)
+  }
 }
 
 export const getCurrentUser = cache(async () => {
   const session = await verifySession()
   const result = await pool.query<CurrentUserRow>(
-    `SELECT c.name AS company_name, r.permissions
+    `SELECT c.id AS company_id, c.name AS company_name, r.permissions, r.name AS role_name
      FROM "user" u
      JOIN companies c ON c.id = u.company_id
      JOIN roles r ON r.id = u.role_id AND r.company_id = u.company_id
@@ -40,17 +56,21 @@ export const getCurrentUser = cache(async () => {
   }
   return {
     name: session.user.name,
+    userId: session.user.id,
+    companyId: row.company_id,
     email: session.user.email,
     image: session.user.image ?? "",
     companyName: row.company_name,
     permissions: row.permissions,
+    roleName: row.role_name,
+    enabledModules: await getEnabledModules(row.company_id),
   }
 })
 
 export const requirePermission = cache(async (key: string) => {
   const user = await getCurrentUser()
-  if (!hasPermission(user.permissions, key)) {
-    throw new Error("Forbidden")
-  }
+  const featureModule = moduleForPermission(key)
+  if (featureModule && !user.enabledModules.includes(featureModule)) redirect("/dashboard")
+  if (!hasPermission(user.permissions, key)) redirect("/dashboard")
   return user
 })
