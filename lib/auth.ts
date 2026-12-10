@@ -1,5 +1,6 @@
 import "server-only"
 import { betterAuth } from "better-auth"
+import { APIError } from "better-auth/api"
 
 import { pool } from "@/lib/db"
 import { env } from "@/lib/env"
@@ -8,6 +9,24 @@ export const auth = betterAuth({
   database: pool,
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
+  databaseHooks: {
+    session: {
+      create: {
+        async before(session) {
+          const result = await pool.query<{ is_active: boolean }>(
+            'SELECT is_active FROM "user" WHERE id = $1',
+            [session.userId]
+          )
+          if (!result.rows[0]?.is_active) {
+            throw APIError.from("FORBIDDEN", {
+              message: "This account is disabled.",
+              code: "ACCOUNT_DISABLED",
+            })
+          }
+        },
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
