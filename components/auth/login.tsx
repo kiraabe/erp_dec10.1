@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import { Eye, EyeOff, GalleryVerticalEnd } from "lucide-react"
 
@@ -17,7 +16,6 @@ const legalLink =
   "underline underline-offset-2 hover:text-foreground"
 
 export function Login() {
-  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState("")
 
@@ -32,8 +30,7 @@ export function Login() {
       setMessage(error.message ?? "Invalid email or password.")
       return
     }
-    router.push("/dashboard")
-    router.refresh()
+    window.location.assign("/dashboard")
   }
 
   return (
