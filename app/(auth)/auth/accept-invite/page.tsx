@@ -1,5 +1,5 @@
-import { AcceptInvitePage } from "@/components/auth/accept-invite"
+import { redirect } from "next/navigation"
 
 export default function Page() {
-  return <AcceptInvitePage />
+  redirect("/auth/login")
 }

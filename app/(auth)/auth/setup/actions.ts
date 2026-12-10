@@ -8,6 +8,7 @@ import { z } from "zod"
 import { pool } from "@/lib/db"
 import { env } from "@/lib/env"
 import { roleDefinitions } from "@/lib/roles"
+import { companyModules } from "@/lib/modules"
 
 const setupSchema = z.object({
   setupKey: z.string().min(1, "Enter the setup key."),
@@ -75,6 +76,17 @@ export async function createOwner(
         "INSERT INTO roles (company_id, name, permissions) VALUES ($1, $2, $3)",
         [companyId, role.name, role.permissions]
       )
+    }
+    const moduleTable = await client.query<{ available: boolean }>(
+      "SELECT to_regclass('public.company_modules') IS NOT NULL AS available"
+    )
+    if (moduleTable.rows[0].available) {
+      for (const companyModule of companyModules) {
+        await client.query(
+          "INSERT INTO company_modules (company_id, module_key) VALUES ($1, $2)",
+          [companyId, companyModule.key]
+        )
+      }
     }
 
     const user = await client.query<{ id: number }>(

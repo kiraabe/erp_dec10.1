@@ -9,6 +9,7 @@ import {
   departments,
 } from "@/components/config/navigation"
 import { hasPermission } from "@/lib/permissions"
+import type { CompanyModule } from "@/lib/modules"
 
 import { NavMain } from "@/components/admin-layouts/nav-main"
 import { NavUser } from "@/components/admin-layouts/nav-user"
@@ -28,15 +29,18 @@ export function AppSidebar({
   user,
   companyName,
   permissions,
+  enabledModules,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; avatar: string }
   companyName: string
   permissions: string[]
+  enabledModules: CompanyModule[]
 }) {
   const pathname = usePathname()
 
   const accessibleDepartments = departments
+    .filter((department) => !department.moduleKey || enabledModules.includes(department.moduleKey))
     .map((department) => ({
       ...department,
       pages: department.pages.filter((page) => hasPermission(permissions, page.permission)),
