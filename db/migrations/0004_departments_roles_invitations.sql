@@ -52,4 +52,10 @@ CREATE TABLE invitations (
   FOREIGN KEY (department_id, company_id) REFERENCES departments (id, company_id)
 );
 
+UPDATE "user" u
+SET role_id = r.id
+FROM roles r
+WHERE r.company_id = u.company_id
+  AND r.name = CASE WHEN u.role = 'admin' THEN 'Owner' ELSE 'Viewer' END;
+
 COMMIT;
