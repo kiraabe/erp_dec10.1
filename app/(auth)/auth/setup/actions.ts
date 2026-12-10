@@ -82,10 +82,6 @@ export async function createOwner(
         "INSERT INTO company_modules (company_id, module_key) VALUES ($1, $2)",
         [companyId, companyModule.key]
       )
-      await client.query(
-        "INSERT INTO departments (company_id, name) VALUES ($1, $2)",
-        [companyId, companyModule.name]
-      )
     }
 
     const user = await client.query<{ id: number }>(

@@ -25,14 +25,6 @@ CROSS JOIN (VALUES
 ) AS m(module_key)
 ON CONFLICT (company_id, module_key) DO NOTHING;
 
-INSERT INTO departments (company_id, name)
-SELECT c.id, d.name
-FROM companies c
-CROSS JOIN (VALUES
-  ('Inventory'), ('Sales'), ('Purchasing'), ('Accounting'), ('HR'), ('Logistics'), ('Production')
-) AS d(name)
-ON CONFLICT (company_id, name) DO NOTHING;
-
 ALTER TABLE company_modules ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON company_modules FROM anon, authenticated;
 
