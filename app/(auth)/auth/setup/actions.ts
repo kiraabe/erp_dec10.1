@@ -1,0 +1,93 @@
+"use server"
+
+import { redirect } from "next/navigation"
+import { hashPassword } from "better-auth/crypto"
+import { z } from "zod"
+
+import { pool } from "@/lib/db"
+
+const setupSchema = z.object({
+  companyName: z.string().trim().min(1, "Enter your company name.").max(120),
+  name: z.string().trim().min(1, "Enter your name.").max(120),
+  email: z.email("Enter a valid email address.").trim().toLowerCase(),
+  password: z.string().min(8, "Password must be at least 8 characters.").max(128),
+})
+
+export type SetupState = { error?: string }
+
+export async function createOwner(
+  _previous: SetupState,
+  formData: FormData
+): Promise<SetupState> {
+  const parsed = setupSchema.safeParse({
+    companyName: formData.get("companyName"),
+    name: formData.get("name"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+  })
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message }
+  }
+
+  const { companyName, name, email, password } = parsed.data
+  const passwordHash = await hashPassword(password)
+
+  const client = await pool.connect()
+  try {
+    await client.query("BEGIN")
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('owner-setup'))")
+
+    const existing = await client.query('SELECT 1 FROM "user" WHERE role = $1 LIMIT 1', [
+      "admin",
+    ])
+    if (existing.rowCount) {
+      await client.query("ROLLBACK")
+      return { error: "Setup is already complete. Please sign in." }
+    }
+
+    const company = await client.query<{ id: number }>(
+      "INSERT INTO companies (name) VALUES ($1) RETURNING id",
+      [companyName]
+    )
+    const companyId = company.rows[0].id
+
+    await client.query(
+      `INSERT INTO roles (company_id, name, permissions)
+       SELECT $1, r.name, r.permissions
+       FROM (VALUES
+         ('Owner',     ARRAY['*']::text[]),
+         ('Sales',     ARRAY['customers.view', 'customers.manage', 'invoices.view', 'invoices.manage', 'products.view']::text[]),
+         ('Inventory', ARRAY['products.view', 'products.manage', 'stock.view', 'stock.manage']::text[]),
+         ('Viewer',    ARRAY['products.view', 'stock.view', 'customers.view', 'invoices.view']::text[])
+       ) AS r(name, permissions)`,
+      [companyId]
+    )
+
+    const user = await client.query<{ id: number }>(
+      `INSERT INTO "user" (name, email, "emailVerified", company_id, role, role_id, is_active)
+       VALUES ($1, $2, true, $3, 'admin',
+         (SELECT id FROM roles WHERE company_id = $3 AND name = 'Owner'), true)
+       RETURNING id`,
+      [name, email, companyId]
+    )
+    const userId = user.rows[0].id
+
+    await client.query(
+      `INSERT INTO account ("accountId", "providerId", "userId", password)
+       VALUES ($1, 'credential', $2, $3)`,
+      [String(userId), userId, passwordHash]
+    )
+
+    await client.query("COMMIT")
+  } catch (error) {
+    await client.query("ROLLBACK")
+    if ((error as { code?: string }).code === "23505") {
+      return { error: "An account with this email already exists." }
+    }
+    throw error
+  } finally {
+    client.release()
+  }
+
+  redirect("/auth/login/")
+}
