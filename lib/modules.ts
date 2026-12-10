@@ -10,6 +10,16 @@ export const companyModules = [
 
 export type CompanyModule = (typeof companyModules)[number]["key"]
 
+export const moduleHomePaths: Record<CompanyModule, string> = {
+  inventory: "/inventory/products",
+  sales: "/sales/customers",
+  purchasing: "/purchasing/suppliers",
+  accounting: "/accounting/payments",
+  hr: "/hr/employees",
+  logistics: "/logistics/deliveries",
+  production: "/production/work-orders",
+}
+
 const permissionModules: Record<string, CompanyModule> = {
   products: "inventory",
   stock: "inventory",

@@ -25,6 +25,7 @@ export default async function DashboardLayout({
         companyName={user.companyName}
         permissions={user.permissions}
         enabledModules={user.enabledModules}
+        departmentModuleKey={user.departmentModuleKey}
       />
 
       <SidebarInset className="overflow-hidden">

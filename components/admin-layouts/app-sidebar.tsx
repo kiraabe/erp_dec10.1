@@ -30,17 +30,25 @@ export function AppSidebar({
   companyName,
   permissions,
   enabledModules,
+  departmentModuleKey,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; avatar: string }
   companyName: string
   permissions: string[]
   enabledModules: CompanyModule[]
+  departmentModuleKey: CompanyModule | null
 }) {
   const pathname = usePathname()
 
   const accessibleDepartments = departments
-    .filter((department) => !department.moduleKey || enabledModules.includes(department.moduleKey))
+    .filter((department) => {
+      if (department.moduleKey) {
+        return enabledModules.includes(department.moduleKey) &&
+          (!departmentModuleKey || department.moduleKey === departmentModuleKey)
+      }
+      return !departmentModuleKey
+    })
     .map((department) => ({
       ...department,
       pages: department.pages.filter((page) => hasPermission(permissions, page.permission)),
@@ -61,7 +69,7 @@ export function AppSidebar({
   }))
 
   const groups = [
-    { label: "Overview", items: [dashboardPage] },
+    ...(!departmentModuleKey ? [{ label: "Overview", items: [dashboardPage] }] : []),
     ...(activeDepartment
       ? [{ label: activeDepartment.name, items: activeDepartment.pages }]
       : []),

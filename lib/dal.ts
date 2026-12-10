@@ -1,12 +1,14 @@
 import "server-only"
 import { cache } from "react"
 import { headers } from "next/headers"
-import { redirect } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth"
 import { pool } from "@/lib/db"
 import { hasPermission } from "@/lib/permissions"
 import { companyModules, moduleForPermission, type CompanyModule } from "@/lib/modules"
+import { env } from "@/lib/env"
+import { resolveDepartmentHost } from "@/lib/department-host"
 
 export const verifySession = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -54,6 +56,24 @@ export const getCurrentUser = cache(async () => {
   if (!row) {
     throw new Error("Forbidden")
   }
+
+  let departmentModuleKey: CompanyModule | null = null
+  if (env.APP_ROOT_DOMAIN) {
+    const companies = await pool.query<{ id: number; name: string }>(
+      "SELECT id, name FROM companies"
+    )
+    const host = resolveDepartmentHost(
+      (await headers()).get("host"),
+      env.APP_ROOT_DOMAIN,
+      companies.rows
+    )
+    if (host.status === "invalid") notFound()
+    if (host.status === "department") {
+      if (host.companyId !== row.company_id) notFound()
+      departmentModuleKey = host.moduleKey
+    }
+  }
+
   return {
     name: session.user.name,
     userId: session.user.id,
@@ -63,6 +83,7 @@ export const getCurrentUser = cache(async () => {
     companyName: row.company_name,
     permissions: row.permissions,
     roleName: row.role_name,
+    departmentModuleKey,
     enabledModules: await getEnabledModules(row.company_id),
   }
 })
@@ -70,6 +91,7 @@ export const getCurrentUser = cache(async () => {
 export const requirePermission = cache(async (key: string) => {
   const user = await getCurrentUser()
   const featureModule = moduleForPermission(key)
+  if (user.departmentModuleKey && featureModule !== user.departmentModuleKey) notFound()
   if (featureModule && !user.enabledModules.includes(featureModule)) redirect("/dashboard")
   if (!hasPermission(user.permissions, key)) redirect("/dashboard")
   return user

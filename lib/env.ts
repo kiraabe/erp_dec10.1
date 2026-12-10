@@ -15,4 +15,5 @@ export const env = {
   BETTER_AUTH_SECRET: requireEnv("BETTER_AUTH_SECRET"),
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
   SETUP_KEY: process.env.SETUP_KEY,
+  APP_ROOT_DOMAIN: process.env.APP_ROOT_DOMAIN,
 }

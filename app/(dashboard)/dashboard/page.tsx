@@ -1,5 +1,8 @@
-
 import dynamic from "next/dynamic"
+import { redirect } from "next/navigation"
+
+import { getCurrentUser } from "@/lib/dal"
+import { moduleHomePaths } from "@/lib/modules"
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { DashboardKpi } from "@/components/dashboard/dashboard-kpi"
@@ -63,7 +66,10 @@ const UpcomingTasksCard = dynamic(
 // Page
 // -----------------------------------------------------------------------------
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const user = await getCurrentUser()
+  if (user.departmentModuleKey) redirect(moduleHomePaths[user.departmentModuleKey])
+
   return (
     <div className="flex flex-1 flex-col gap-4">
       <DashboardHeader />

@@ -27,6 +27,9 @@ export const auth = betterAuth({
       },
     },
   },
+  trustedOrigins: env.APP_ROOT_DOMAIN
+    ? [`https://${env.APP_ROOT_DOMAIN}`, `https://*.${env.APP_ROOT_DOMAIN}`]
+    : undefined,
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
@@ -57,6 +60,9 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    ...(env.APP_ROOT_DOMAIN
+      ? { crossSubDomainCookies: { enabled: true, domain: env.APP_ROOT_DOMAIN } }
+      : {}),
     skipTrailingSlashes: true,
     defaultCookieAttributes: {
       sameSite: "none",
