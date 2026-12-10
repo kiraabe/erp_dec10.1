@@ -1,8 +1,10 @@
 import { UserRound } from "lucide-react"
 
 import { ModulePlaceholder } from "@/components/layout/module-placeholder"
+import { requirePermission } from "@/lib/dal"
 
-export default function CustomersPage() {
+export default async function CustomersPage() {
+  await requirePermission("customers.view")
   return (
     <ModulePlaceholder
       title="Customers"

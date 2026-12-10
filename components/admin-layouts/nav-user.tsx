@@ -39,12 +39,14 @@ import { useRouter } from "next/navigation"
 
 export function NavUser({
   user,
+  showSettings,
 }: {
   user: {
     name: string
     email: string
     avatar: string
   }
+  showSettings: boolean
 }) {
   const { isMobile } = useSidebar()
   const router = useRouter()
@@ -158,10 +160,12 @@ export function NavUser({
                 Notifications
               </DropdownMenuItem>
 
-              <DropdownMenuItem>
-                <SettingsIcon />
-                Settings
-              </DropdownMenuItem>
+              {showSettings && (
+                <DropdownMenuItem>
+                  <SettingsIcon />
+                  Settings
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
 
             <DropdownMenuSeparator />

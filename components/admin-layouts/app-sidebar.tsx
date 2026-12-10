@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { navigation } from "@/components/config/navigation"
+import { hasPermission } from "@/lib/permissions"
 
 import { NavMain } from "@/components/admin-layouts/nav-main"
 import { NavUser } from "@/components/admin-layouts/nav-user"
@@ -20,36 +21,49 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 import { BoxesIcon } from "lucide-react"
 
-const data = {
-  teams: [
-    {
-      name: "EKD ERP",
-      logo: <BoxesIcon className="size-4" />,
-      plan: "Business",
-    },
-  ],
-}
-
 export function AppSidebar({
   user,
+  companyName,
+  roleName,
+  permissions,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; avatar: string }
+  companyName: string
+  roleName: string
+  permissions: string[]
 }) {
+  const teams = [
+    {
+      name: companyName,
+      logo: <BoxesIcon className="size-4" />,
+      plan: roleName,
+    },
+  ]
+
+  const visibleNavigation = navigation
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => item.permission === null || hasPermission(permissions, item.permission)
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
+
   return (
     <Sidebar variant="inset" {...props} collapsible="icon">
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <TeamSwitcher teams={teams} />
       </SidebarHeader>
 
       <SidebarContent>
         <ScrollArea className="h-full">
-          <NavMain groups={navigation} />
+          <NavMain groups={visibleNavigation} />
         </ScrollArea>
       </SidebarContent>
 
       <SidebarFooter>
-        <NavUser user={user} />
+        <NavUser user={user} showSettings={hasPermission(permissions, "settings.manage")} />
       </SidebarFooter>
 
       <SidebarRail className="hover:bg-transparent hover:after:bg-transparent" />

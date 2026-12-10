@@ -5,23 +5,26 @@ import {
 
 import { AppSidebar } from "@/components/admin-layouts/app-sidebar"
 import { AppHeader } from "@/components/admin-layouts/app-header"
-import { verifySession } from "@/lib/dal"
+import { getCurrentUser } from "@/lib/dal"
 
 export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const session = await verifySession()
+  const user = await getCurrentUser()
 
   return (
     <SidebarProvider className="h-svh overflow-hidden">
       <AppSidebar
         user={{
-          name: session.user.name,
-          email: session.user.email,
-          avatar: session.user.image ?? "",
+          name: user.name,
+          email: user.email,
+          avatar: user.image,
         }}
+        companyName={user.companyName}
+        roleName={user.roleName}
+        permissions={user.permissions}
       />
 
       <SidebarInset className="overflow-hidden">

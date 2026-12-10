@@ -1,8 +1,10 @@
 import { Warehouse } from "lucide-react"
 
 import { ModulePlaceholder } from "@/components/layout/module-placeholder"
+import { requirePermission } from "@/lib/dal"
 
-export default function StockPage() {
+export default async function StockPage() {
+  await requirePermission("stock.view")
   return (
     <ModulePlaceholder
       title="Stock"

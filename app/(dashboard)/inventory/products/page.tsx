@@ -1,8 +1,10 @@
 import { Package } from "lucide-react"
 
 import { ModulePlaceholder } from "@/components/layout/module-placeholder"
+import { requirePermission } from "@/lib/dal"
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  await requirePermission("products.view")
   return (
     <ModulePlaceholder
       title="Products"
