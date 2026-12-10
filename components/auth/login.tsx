@@ -87,6 +87,7 @@ export function Login() {
 
             {/* Login form */}
             <form
+              method="post"
               className="grid gap-5"
               onSubmit={handleSubmit}
               onChange={() => setMessage("")}
