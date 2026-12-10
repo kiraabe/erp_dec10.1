@@ -85,7 +85,6 @@ export const departments: readonly Department[] = [
       { title: "Payments", url: "/accounting/payments", icon: Wallet, permission: "payments.view" },
       { title: "Expenses", url: "/accounting/expenses", icon: Receipt, permission: "expenses.view" },
       { title: "Reports", url: "/accounting/reports", icon: ChartColumn, permission: "reports.view" },
-      { title: "Invoices", url: "/sales/invoices", icon: FileText, permission: "invoices.view" },
     ],
   },
   {
