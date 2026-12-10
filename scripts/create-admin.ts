@@ -76,8 +76,8 @@ async function main() {
       [companyName]
     )
     const user = await client.query<{ id: number }>(
-      'INSERT INTO "user" (name, email, company_id) VALUES ($1, $2, $3) RETURNING id',
-      [name, email, company.rows[0].id]
+      'INSERT INTO "user" (name, email, company_id, role) VALUES ($1, $2, $3, $4) RETURNING id',
+      [name, email, company.rows[0].id, "admin"]
     )
     const userId = user.rows[0].id
 
