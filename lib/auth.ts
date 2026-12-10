@@ -64,6 +64,10 @@ export const auth = betterAuth({
   },
   advanced: {
     skipTrailingSlashes: true,
+    defaultCookieAttributes: {
+      sameSite: "none",
+      secure: true,
+    },
     database: {
       generateId: "serial",
     },
