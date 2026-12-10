@@ -25,10 +25,15 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       company_id: {
-        type: "string",
+        type: "number",
         required: true,
         input: false,
       },
+    },
+  },
+  advanced: {
+    database: {
+      generateId: "serial",
     },
   },
 })

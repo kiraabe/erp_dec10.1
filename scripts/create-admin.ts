@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto"
 import readline from "node:readline"
 
 import { hashPassword } from "better-auth/crypto"
@@ -72,19 +71,19 @@ async function main() {
       throw new Error(`A user with email ${email} already exists.`)
     }
 
-    const company = await client.query<{ id: string }>(
+    const company = await client.query<{ id: number }>(
       "INSERT INTO companies (name) VALUES ($1) RETURNING id",
       [companyName]
     )
-    const userId = randomUUID()
+    const user = await client.query<{ id: number }>(
+      'INSERT INTO "user" (name, email, company_id) VALUES ($1, $2, $3) RETURNING id',
+      [name, email, company.rows[0].id]
+    )
+    const userId = user.rows[0].id
 
     await client.query(
-      'INSERT INTO "user" (id, name, email, company_id) VALUES ($1, $2, $3, $4)',
-      [userId, name, email, company.rows[0].id]
-    )
-    await client.query(
-      'INSERT INTO account (id, "accountId", "providerId", "userId", password) VALUES ($1, $2, $3, $4, $5)',
-      [randomUUID(), userId, "credential", userId, passwordHash]
+      'INSERT INTO account ("accountId", "providerId", "userId", password) VALUES ($1, $2, $3, $4)',
+      [String(userId), "credential", userId, passwordHash]
     )
 
     await client.query("COMMIT")
