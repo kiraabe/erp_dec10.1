@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "motion/react"
-import { Eye, EyeOff, GalleryVerticalEnd } from "lucide-react"
+import { Eye, EyeOff, GalleryVerticalEnd, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,9 +18,12 @@ const legalLink =
 export function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSubmitting) return
+    setIsSubmitting(true)
     const form = new FormData(e.currentTarget)
     const { error } = await authClient.signIn.email({
       email: String(form.get("email")),
@@ -28,6 +31,7 @@ export function Login() {
     })
     if (error) {
       setMessage(error.message ?? "Invalid email or password.")
+      setIsSubmitting(false)
       return
     }
     window.location.assign("/dashboard")
@@ -170,8 +174,16 @@ export function Login() {
                 whileHover={{ scale: 1.01 }}
                 transition={{ duration: 0.15 }}
               >
-                <Button type="submit" className="w-full">
-                  Sign in
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
+                >
+                  {isSubmitting && (
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  )}
+                  {isSubmitting ? "Signing in..." : "Sign in"}
                 </Button>
               </motion.div>
 
